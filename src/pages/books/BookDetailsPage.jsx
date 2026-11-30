@@ -1,16 +1,9 @@
 import { useEffect, useState } from "react";
-import {
-  Alert,
-  Badge,
-  Button,
-  Col,
-  Container,
-  Row,
-  Spinner,
-} from "react-bootstrap";
+import { Alert, Badge, Col, Container, Row, Spinner } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useParams } from "react-router-dom";
 import { fetchSingleBookAction } from "@features/book/bookAction";
+import BorrowActions from "@components/borrow/BorrowActions";
 import { getBookImageSrc, showPlaceholder } from "@services/utils/imageUrl";
 
 //one "label: value" row, skipped when the value is empty
@@ -115,16 +108,7 @@ const BookDetailsPage = () => {
             </>
           )}
 
-          {/* borrowing is built in a later sprint */}
-          {user?._id ? (
-            <Button disabled title="Borrowing is coming soon">
-              Borrow this book
-            </Button>
-          ) : (
-            <Link to="/login">
-              <Button variant="outline-primary">Log in to borrow</Button>
-            </Link>
-          )}
+          <BorrowActions book={book} />
         </Col>
       </Row>
     </Container>
