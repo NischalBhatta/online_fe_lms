@@ -38,6 +38,14 @@ export const fetchSingleBookAction = (_id) => async (dispatch) => {
   return status;
 };
 
+//quiet refresh after a borrow/return: no clearing or spinner (that would flash "not found"),
+//and only if this book is the one currently on screen
+export const refreshSelectedBookAction = (_id) => async (dispatch, getState) => {
+  if (getState().bookInfo.selectedBook?._id !== _id) return;
+  const { status, payload } = await fetchBookAPI(_id);
+  status === "success" && payload?._id && dispatch(setSelectedBook(payload));
+};
+
 //mutations refresh the list and return the status so pages can navigate
 export const postNewBookAction = (formData) => async (dispatch) => {
   const { status } = await postNewBookAPI(formData);
