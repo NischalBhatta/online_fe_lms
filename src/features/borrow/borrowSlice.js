@@ -3,6 +3,7 @@ import { setUser } from "../user/userSlice";
 
 const initialState = {
   borrows: [], //the logged-in user's borrow history (current and returned)
+  allBorrows: [], //admin: every member's borrows, with the borrower's name/email
   isLoading: false,
 };
 
@@ -12,6 +13,9 @@ const borrowSlice = createSlice({
   reducers: {
     setBorrows: (state, action) => {
       state.borrows = action.payload;
+    },
+    setAllBorrows: (state, action) => {
+      state.allBorrows = action.payload;
     },
     setIsLoading: (state, action) => {
       state.isLoading = action.payload;
@@ -27,6 +31,6 @@ const borrowSlice = createSlice({
 });
 
 const { reducer, actions } = borrowSlice;
-export const { setBorrows, setIsLoading } = actions;
+export const { setBorrows, setAllBorrows, setIsLoading } = actions;
 
 export default reducer;

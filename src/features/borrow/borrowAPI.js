@@ -25,6 +25,15 @@ export const fetchMyBorrowsAPI = () => {
   });
 };
 
+//Admin: every borrow in the library, with the borrower's name and email
+export const fetchAllBorrowsAPI = () => {
+  return apiProcessor({
+    url: borrowApiEP + "/admin",
+    method: "get",
+    isPrivateCall: true,
+  });
+};
+
 //borrowId is the borrow record's _id, not the book's
 export const returnBookAPI = (borrowId) => {
   return apiProcessor({

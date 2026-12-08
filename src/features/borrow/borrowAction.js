@@ -1,12 +1,25 @@
 import { refreshSelectedBookAction } from "../book/bookAction";
-import { borrowBookAPI, fetchMyBorrowsAPI, returnBookAPI } from "./borrowAPI";
-import { setBorrows, setIsLoading } from "./borrowSlice";
+import {
+  borrowBookAPI,
+  fetchAllBorrowsAPI,
+  fetchMyBorrowsAPI,
+  returnBookAPI,
+} from "./borrowAPI";
+import { setAllBorrows, setBorrows, setIsLoading } from "./borrowSlice";
 
 export const fetchMyBorrowsAction = () => async (dispatch) => {
   dispatch(setIsLoading(true));
   const { status, payload } = await fetchMyBorrowsAPI();
   status === "success" && Array.isArray(payload) && dispatch(setBorrows(payload));
   dispatch(setIsLoading(false));
+};
+
+//Admin dashboard: every borrow in the library
+export const fetchAllBorrowsAction = () => async (dispatch) => {
+  const { status, payload } = await fetchAllBorrowsAPI();
+  status === "success" &&
+    Array.isArray(payload) &&
+    dispatch(setAllBorrows(payload));
 };
 
 //After a borrow/return we re-ask the server instead of editing state by hand,
