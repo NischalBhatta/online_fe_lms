@@ -1,9 +1,21 @@
 import { useEffect, useState } from "react";
-import { Alert, Badge, Col, Container, Row, Spinner } from "react-bootstrap";
+import {
+  Alert,
+  Badge,
+  Button,
+  Col,
+  Container,
+  Row,
+  Spinner,
+} from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { fetchSingleBookAction } from "@features/book/bookAction";
+import { fetchBookReviewsAction } from "@features/review/reviewAction";
 import BorrowActions from "@components/borrow/BorrowActions";
+import StarRating from "@components/review/StarRating";
+import RateBook from "@components/review/RateBook";
+import ReviewList from "@components/review/ReviewList";
 import { getBookImageSrc, showPlaceholder } from "@services/utils/imageUrl";
 
 //one "label: value" row, skipped when the value is empty
@@ -21,6 +33,10 @@ const BookDetailsPage = () => {
   const dispatch = useDispatch();
   const { selectedBook: book } = useSelector((state) => state.bookInfo);
   const { user } = useSelector((state) => state.userInfo);
+  const { bookReviews, isLoading: reviewsLoading } = useSelector(
+    (state) => state.reviewInfo,
+  );
+  const { hash } = useLocation();
 
   //which _id the last finished request was for; if it isn't the current URL's _id, we're still loading
   const [loadedId, setLoadedId] = useState(null);
@@ -35,6 +51,18 @@ const BookDetailsPage = () => {
       active = false;
     };
   }, [_id, dispatch]);
+
+  //approved reviews of this book (the action clears the previous book's first)
+  useEffect(() => {
+    dispatch(fetchBookReviewsAction(_id));
+  }, [_id, dispatch]);
+
+  //"Rate" links point to /book/:_id#rate: scroll there once the page has rendered
+  useEffect(() => {
+    if (!isLoading && hash === "#rate") {
+      document.getElementById("rate")?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [isLoading, hash]);
 
   //the backend returns inactive books too, so hide them from everyone but admins
   const isAdmin = user?.role === "admin";
@@ -83,8 +111,32 @@ const BookDetailsPage = () => {
               This book is inactive: only admins can see it.
             </Alert>
           )}
-          <h1 className="book-details-title">{book.title}</h1>
-          <p className="lead text-muted">by {book.author}</p>
+          <div className="d-flex justify-content-between align-items-start gap-2">
+            <h1 className="book-details-title">{book.title}</h1>
+            {isAdmin && (
+              <Link to={`/user/edit-book/${book._id}`}>
+                <Button size="sm" variant="outline-secondary">
+                  Edit book
+                </Button>
+              </Link>
+            )}
+          </div>
+          <p className="lead text-muted mb-2">by {book.author}</p>
+
+          {/* stored on the book by the backend, so no extra request */}
+          <div className="mb-3 d-flex align-items-center gap-2">
+            {book.reviewCount > 0 ? (
+              <>
+                <StarRating value={book.averageRating} />
+                <span className="text-muted">
+                  {book.averageRating} ({book.reviewCount}{" "}
+                  {book.reviewCount === 1 ? "review" : "reviews"})
+                </span>
+              </>
+            ) : (
+              <span className="text-muted">No ratings yet</span>
+            )}
+          </div>
 
           <Badge
             bg={book.available ? "success" : "secondary"}
@@ -109,6 +161,12 @@ const BookDetailsPage = () => {
           )}
 
           <BorrowActions book={book} />
+
+          <hr className="my-4" />
+          <RateBook book={book} />
+
+          <h5>Reviews</h5>
+          <ReviewList reviews={bookReviews} isLoading={reviewsLoading} />
         </Col>
       </Row>
     </Container>
