@@ -109,3 +109,22 @@ body {
   white-space: pre-line; /* keep the admin's line breaks */
   line-height: 1.7;
 }
+
+/* ---------- Sidebar (UserLayout) ---------- */
+.sidebar .nav-link {
+  color: rgba(255, 255, 255, 0.75);
+  padding: 0.35rem 0.75rem;
+  border-left: 3px solid transparent;
+}
+
+.sidebar .nav-link:hover {
+  color: #fff;
+}
+
+/* NavLink adds .active to the current page's link */
+.sidebar .nav-link.active {
+  color: #fff;
+  font-weight: 600;
+  border-left-color: var(--lms-accent);
+  background-color: rgba(255, 255, 255, 0.08);
+}
