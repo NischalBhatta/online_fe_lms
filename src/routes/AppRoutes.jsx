@@ -63,7 +63,14 @@ const AppRoutes = () => {
               </AdminRoute>
             }
           />
-          <Route path="review" element={<ReviewPage />} />
+          <Route
+            path="review"
+            element={
+              <AdminRoute>
+                <ReviewPage />
+              </AdminRoute>
+            }
+          />
           <Route path="all" element={<UserPage />} />
           <Route path="user-profile" element={<UserProfile />} />
           <Route path="borrow-history" element={<BorrowPage />} />
