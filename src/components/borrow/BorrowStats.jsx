@@ -1,19 +1,6 @@
-import { Card, Col, Row } from "react-bootstrap";
+import { Row } from "react-bootstrap";
+import StatCard from "@components/common/StatCard";
 import { MAX_ACTIVE_BORROWS } from "@services/utils/borrowStatus";
-
-const StatCard = ({ label, value, hint, tone }) => (
-  <Col>
-    <Card className={`h-100 text-center ${tone ? `border-${tone}` : ""}`}>
-      <Card.Body>
-        <div className="text-muted small text-uppercase">{label}</div>
-        <div className={`display-6 fw-semibold ${tone ? `text-${tone}` : ""}`}>
-          {value}
-        </div>
-        {hint && <div className={`small ${tone ? `text-${tone}` : "text-muted"}`}>{hint}</div>}
-      </Card.Body>
-    </Card>
-  </Col>
-);
 
 //Presentational: the numbers are worked out by the page from borrowInfo.borrows,
 //so they always match the table below them
