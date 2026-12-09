@@ -4,6 +4,39 @@ import { formatDate } from "@services/utils/date";
 import { getBorrowStatus } from "@services/utils/borrowStatus";
 import { getBookImageSrc, showPlaceholder } from "@services/utils/imageUrl";
 
+//Last column: Return (on loan) / Rate (returned, not reviewed) / Reviewed.
+//Rate links to the form on the book's page (#rate), so there is only one review form.
+const RowAction = ({ borrow, isPending, onReturn }) => {
+  if (!borrow.isReturned) {
+    return onReturn ? (
+      <Button
+        size="sm"
+        variant="success"
+        disabled={isPending}
+        onClick={() => onReturn(borrow)}
+      >
+        {isPending ? "Returning..." : "Return"}
+      </Button>
+    ) : null;
+  }
+
+  if (!borrow.reviewId) {
+    return (
+      <Link to={`/book/${borrow.bookId}#rate`}>
+        <Button size="sm" variant="outline-warning">
+          Rate
+        </Button>
+      </Link>
+    );
+  }
+
+  return (
+    <Badge bg="light" text="success" className="border border-success">
+      Reviewed
+    </Badge>
+  );
+};
+
 //Presentational: shows the borrows it is given and reports Return clicks via onReturn.
 //Rows use the borrow's own snapshot (bookTitle, thumbnail), so no Book lookup is needed
 //and old rows still read correctly if the book was renamed or deleted.
@@ -78,17 +111,12 @@ const BorrowHistoryTable = ({
               <td>
                 <Badge bg={status.bg}>{status.label}</Badge>
               </td>
-              <td>
-                {!borrow.isReturned && onReturn && (
-                  <Button
-                    size="sm"
-                    variant="success"
-                    disabled={isPending}
-                    onClick={() => onReturn(borrow)}
-                  >
-                    {isPending ? "Returning..." : "Return"}
-                  </Button>
-                )}
+              <td className="text-nowrap">
+                <RowAction
+                  borrow={borrow}
+                  isPending={isPending}
+                  onReturn={onReturn}
+                />
               </td>
             </tr>
           );
